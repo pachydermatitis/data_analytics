@@ -1,0 +1,80 @@
+version: '3'
+
+services:
+  # PostgreSQL Database for Joplin Server
+  joplin-db:
+    image: postgres:16-alpine
+    container_name: joplin-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DATABASE}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - joplin-db-data:/var/lib/postgresql/data
+    networks:
+      - joplin-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Joplin Server
+  joplin-server:
+    image: joplin/server:latest
+    container_name: joplin-server
+    restart: unless-stopped
+    depends_on:
+      joplin-db:
+        condition: service_healthy
+    ports:
+      - "${JOPLIN_PORT:-22300}:22300"
+    environment:
+      # Database Configuration
+      - APP_BASE_URL=${APP_BASE_URL}
+      - APP_PORT=22300
+      - DB_CLIENT=pg
+      - POSTGRES_HOST=joplin-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DATABASE=${POSTGRES_DATABASE}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+
+      # Mailer Configuration (Optional - for password resets)
+      - MAILER_ENABLED=${MAILER_ENABLED:-0}
+      - MAILER_HOST=${MAILER_HOST:-}
+      - MAILER_PORT=${MAILER_PORT:-}
+      - MAILER_SECURE=${MAILER_SECURE:-1}
+      - MAILER_AUTH_USER=${MAILER_AUTH_USER:-}
+      - MAILER_AUTH_PASSWORD=${MAILER_AUTH_PASSWORD:-}
+      - MAILER_NOREPLY_NAME=${MAILER_NOREPLY_NAME:-Joplin Server}
+      - MAILER_NOREPLY_EMAIL=${MAILER_NOREPLY_EMAIL:-}
+
+      # Storage Configuration
+      - STORAGE_DRIVER=${STORAGE_DRIVER:-filesystem}
+      - STORAGE_FILESYSTEM_PATH=/data
+
+      # Advanced Settings
+      - MAX_TIME_DRIFT=${MAX_TIME_DRIFT:-0}
+    volumes:
+      - joplin-data:/data
+    networks:
+      - joplin-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:22300/api/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  joplin-db-data:
+    name: joplin-db-data
+  joplin-data:
+    name: joplin-data
+
+networks:
+  joplin-network:
+    name: joplin-network
+    driver: bridge
