@@ -1,0 +1,43 @@
+[Unit]
+Description=Knowledge Beacon - Main Web Application
+Documentation=https://github.com/knowledge-beacon
+After=network.target nginx.service
+Wants=nginx.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/knowledge-beacon/web
+Environment="KB_DATABASE=/opt/knowledge-beacon/database/knowledge.db"
+Environment="KB_CONTENT_DIR=/media/usb/content"
+Environment="KB_IP=10.0.0.1"
+Environment="KB_PORT=5000"
+ExecStart=/opt/knowledge-beacon/venv/bin/gunicorn \
+    --bind 127.0.0.1:5000 \
+    --workers 2 \
+    --threads 4 \
+    --worker-class gthread \
+    --timeout 120 \
+    --keep-alive 5 \
+    --access-logfile - \
+    --error-logfile - \
+    --capture-output \
+    app:app
+Restart=always
+RestartSec=10
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/knowledge-beacon/database
+ReadOnlyPaths=/opt/knowledge-beacon/web /opt/knowledge-beacon/config /media/usb/content
+
+# Resource limits
+MemoryMax=512M
+CPUQuota=80%
+
+[Install]
+WantedBy=multi-user.target

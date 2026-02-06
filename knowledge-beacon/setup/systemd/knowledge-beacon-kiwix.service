@@ -1,0 +1,32 @@
+[Unit]
+Description=Knowledge Beacon - Kiwix Server (Wikipedia)
+Documentation=https://github.com/kiwix/kiwix-tools
+After=network.target
+ConditionPathExists=/media/usb/content/zim
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+ExecStartPre=/bin/sh -c 'test -n "$(ls /media/usb/content/zim/*.zim 2>/dev/null)"'
+ExecStart=/usr/local/bin/kiwix-serve \
+    --port=8080 \
+    --library \
+    --address=127.0.0.1 \
+    /media/usb/content/zim/*.zim
+Restart=on-failure
+RestartSec=30
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/media/usb/content/zim
+
+# Resource limits
+MemoryMax=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

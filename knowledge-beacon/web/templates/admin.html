@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Knowledge Beacon{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <header class="page-header admin-header">
+        <h1>Admin Dashboard</h1>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-secondary">Logout</a>
+    </header>
+
+    <div class="admin-grid">
+        <!-- System Overview -->
+        <section class="admin-card admin-card-wide" aria-labelledby="overview-heading">
+            <h2 id="overview-heading">System Overview</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="32" height="32">
+                            <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">{{ "{:,}".format(content_stats.total_items or 0) }}</span>
+                        <span class="stat-label">Content Items</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="32" height="32">
+                            <path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">{{ (content_stats.total_size or 0) | filesize }}</span>
+                        <span class="stat-label">Content Size</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="32" height="32">
+                            <path d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">{{ connections or 0 }}</span>
+                        <span class="stat-label">Active Connections</span>
+                    </div>
+                </div>
+
+                {% if storage_info %}
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="32" height="32">
+                            <path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">{{ storage_info.free | filesize }}</span>
+                        <span class="stat-label">Storage Free</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Storage Usage -->
+        {% if storage_info %}
+        <section class="admin-card" aria-labelledby="storage-heading">
+            <h2 id="storage-heading">Storage</h2>
+
+            <div class="storage-bar">
+                <div class="storage-used" style="width: {{ storage_info.percent_used }}%"></div>
+            </div>
+
+            <div class="storage-details">
+                <p><strong>Used:</strong> {{ storage_info.used | filesize }} ({{ "%.1f"|format(storage_info.percent_used) }}%)</p>
+                <p><strong>Free:</strong> {{ storage_info.free | filesize }}</p>
+                <p><strong>Total:</strong> {{ storage_info.total | filesize }}</p>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Content by Type -->
+        <section class="admin-card" aria-labelledby="content-types-heading">
+            <h2 id="content-types-heading">Content by Type</h2>
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Count</th>
+                        <th>Size</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in by_type %}
+                    <tr>
+                        <td>{{ item.content_type | capitalize }}</td>
+                        <td>{{ item.count }}</td>
+                        <td>{{ item.size | filesize }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="admin-card" aria-labelledby="activity-heading">
+            <h2 id="activity-heading">Recent Activity (Anonymous)</h2>
+
+            {% if recent_stats %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Connections</th>
+                        <th>Downloads</th>
+                        <th>Searches</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in recent_stats %}
+                    <tr>
+                        <td>{{ stat.stat_date }}</td>
+                        <td>{{ stat.total_connections }}</td>
+                        <td>{{ stat.total_downloads }}</td>
+                        <td>{{ stat.search_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-data">No activity data yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- Configuration -->
+        <section class="admin-card admin-card-wide" aria-labelledby="config-heading">
+            <h2 id="config-heading">Configuration</h2>
+
+            <form id="config-form" class="admin-form">
+                <div class="form-group">
+                    <label for="beacon-name">Beacon Name</label>
+                    <input type="text" id="beacon-name" name="beacon_name" value="{{ config.get('beacon_name', 'Free Knowledge Beacon') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="welcome-message">Welcome Message</label>
+                    <textarea id="welcome-message" name="welcome_message" rows="2">{{ config.get('welcome_message', '') }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="enable-downloads">
+                        <input type="checkbox" id="enable-downloads" name="enable_downloads" {% if config.get('enable_downloads', '1') == '1' %}checked{% endif %}>
+                        Enable Downloads
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Configuration</button>
+            </form>
+        </section>
+
+        <!-- Admin Actions -->
+        <section class="admin-card" aria-labelledby="actions-heading">
+            <h2 id="actions-heading">Admin Actions</h2>
+
+            <div class="admin-actions">
+                <button id="rebuild-fts" class="btn btn-secondary">
+                    Rebuild Search Index
+                </button>
+
+                <button id="change-password" class="btn btn-secondary">
+                    Change Password
+                </button>
+            </div>
+        </section>
+
+        <!-- System Health -->
+        <section class="admin-card" aria-labelledby="health-heading">
+            <h2 id="health-heading">Services Status</h2>
+
+            <ul class="service-list">
+                <li class="service-item">
+                    <span class="service-name">Knowledge Beacon (Main)</span>
+                    <span class="service-status service-status-ok">Running</span>
+                </li>
+                <li class="service-item">
+                    <span class="service-name">Kiwix (Wikipedia)</span>
+                    <span class="service-status" id="kiwix-status">Checking...</span>
+                </li>
+                <li class="service-item">
+                    <span class="service-name">Calibre-Web (Books)</span>
+                    <span class="service-status" id="calibre-status">Checking...</span>
+                </li>
+                <li class="service-item">
+                    <span class="service-name">WiFi Access Point</span>
+                    <span class="service-status" id="wifi-status">Checking...</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- Password Change Modal -->
+    <div id="password-modal" class="modal" hidden>
+        <div class="modal-content">
+            <h2>Change Admin Password</h2>
+            <form id="password-form">
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" name="password" required minlength="8">
+                    <small>Minimum 8 characters</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" required minlength="8">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check service status
+    checkService('kiwix-status', 8080);
+    checkService('calibre-status', 8083);
+    checkWifi('wifi-status');
+
+    // Config form
+    document.getElementById('config-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const data = {
+            beacon_name: document.getElementById('beacon-name').value,
+            welcome_message: document.getElementById('welcome-message').value,
+            enable_downloads: document.getElementById('enable-downloads').checked ? '1' : '0'
+        };
+
+        fetch('/api/admin/config', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        })
+        .then(r => r.json())
+        .then(data => {
+            alert('Configuration saved!');
+        })
+        .catch(err => {
+            alert('Error saving configuration');
+        });
+    });
+
+    // Rebuild FTS
+    document.getElementById('rebuild-fts').addEventListener('click', function() {
+        if (confirm('Rebuild the search index? This may be slow for large catalogs.')) {
+            fetch('/api/admin/rebuild-fts', {method: 'POST'})
+            .then(r => r.json())
+            .then(data => {
+                alert('Search index rebuilt!');
+            })
+            .catch(err => {
+                alert('Error rebuilding index');
+            });
+        }
+    });
+
+    // Change password
+    document.getElementById('change-password').addEventListener('click', function() {
+        document.getElementById('password-modal').hidden = false;
+    });
+
+    document.getElementById('password-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const password = document.getElementById('new-password').value;
+        const confirm = document.getElementById('confirm-password').value;
+
+        if (password !== confirm) {
+            alert('Passwords do not match');
+            return;
+        }
+
+        fetch('/api/admin/password', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({password: password})
+        })
+        .then(r => r.json())
+        .then(data => {
+            alert('Password updated!');
+            closeModal();
+        })
+        .catch(err => {
+            alert('Error updating password');
+        });
+    });
+});
+
+function checkService(elementId, port) {
+    const el = document.getElementById(elementId);
+    // Simple check - try to fetch from the port
+    fetch('http://10.0.0.1:' + port + '/', {method: 'HEAD', mode: 'no-cors'})
+    .then(() => {
+        el.textContent = 'Running';
+        el.classList.add('service-status-ok');
+    })
+    .catch(() => {
+        el.textContent = 'Not responding';
+        el.classList.add('service-status-error');
+    });
+}
+
+function checkWifi(elementId) {
+    const el = document.getElementById(elementId);
+    // If we're connected to this page, WiFi is working
+    el.textContent = 'Running';
+    el.classList.add('service-status-ok');
+}
+
+function closeModal() {
+    document.getElementById('password-modal').hidden = true;
+    document.getElementById('password-form').reset();
+}
+
+// Close modal on escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - Knowledge Beacon{% endblock %}
+
+{% block content %}
+<div class="admin-login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <svg class="login-icon" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true">
+                    <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1>Admin Login</h1>
+                <p>Enter your password to access the admin dashboard.</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-error" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('admin_login') }}" class="login-form">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        autofocus
+                        autocomplete="current-password"
+                        aria-describedby="password-help"
+                    >
+                    <small id="password-help">The admin password set during installation.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    Login
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <a href="{{ url_for('index') }}">Return to Knowledge Beacon</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

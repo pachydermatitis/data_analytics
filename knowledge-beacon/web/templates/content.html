@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - Knowledge Beacon{% endblock %}
+
+{% block content %}
+<div class="content-detail-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('browse') }}">Browse</a></li>
+            {% if item.category %}
+            <li><a href="{{ url_for('browse', category=item.category) }}">{{ item.category_display or item.category }}</a></li>
+            {% endif %}
+            <li aria-current="page">{{ item.title[:50] }}{% if item.title|length > 50 %}...{% endif %}</li>
+        </ol>
+    </nav>
+
+    <article class="content-detail">
+        <header class="content-header">
+            <div class="content-header-main">
+                <div class="content-type-badge-large">{{ item.content_type }}</div>
+                <h1 class="content-detail-title">{{ item.title }}</h1>
+
+                {% if item.author %}
+                <p class="content-detail-author">by {{ item.author }}</p>
+                {% endif %}
+            </div>
+
+            {% if item.thumbnail_path %}
+            <div class="content-header-image">
+                <img src="{{ item.thumbnail_path }}" alt="Cover for {{ item.title }}" class="content-cover">
+            </div>
+            {% endif %}
+        </header>
+
+        <div class="content-body">
+            <div class="content-main">
+                {% if item.description %}
+                <section class="content-section">
+                    <h2>Description</h2>
+                    <div class="content-description">
+                        {{ item.description | safe }}
+                    </div>
+                </section>
+                {% endif %}
+
+                <section class="content-section content-actions">
+                    <h2>Access Content</h2>
+
+                    <div class="action-buttons">
+                        {% if item.content_type == 'book' %}
+                        <a href="/books/book/{{ item.id }}" class="btn btn-primary btn-large">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            Read Online
+                        </a>
+                        {% elif item.content_type == 'video' %}
+                        <a href="/media/{{ item.file_path }}" class="btn btn-primary btn-large">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <polygon points="5,3 19,12 5,21" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            Watch Video
+                        </a>
+                        {% elif item.content_type == 'audio' %}
+                        <a href="/media/{{ item.file_path }}" class="btn btn-primary btn-large">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <polygon points="5,3 19,12 5,21" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            Listen
+                        </a>
+                        {% elif item.content_type == 'article' %}
+                        <a href="/wikipedia/{{ item.file_path }}" class="btn btn-primary btn-large">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            Read Article
+                        </a>
+                        {% else %}
+                        <a href="{{ item.file_path }}" class="btn btn-primary btn-large">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            View Content
+                        </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('download_content', content_id=item.id) }}" class="btn btn-secondary btn-large">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Download ({{ item.file_size | filesize }})
+                        </a>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="content-sidebar">
+                <section class="content-meta-card">
+                    <h2>Details</h2>
+                    <dl class="meta-list">
+                        <dt>Type</dt>
+                        <dd>{{ item.content_type | capitalize }}</dd>
+
+                        <dt>Category</dt>
+                        <dd><a href="{{ url_for('browse', category=item.category) }}">{{ item.category_display or item.category | capitalize }}</a></dd>
+
+                        {% if item.age_level and item.age_level != 'all' %}
+                        <dt>Age Level</dt>
+                        <dd>{{ item.age_level | capitalize }}</dd>
+                        {% endif %}
+
+                        <dt>File Size</dt>
+                        <dd>{{ item.file_size | filesize }}</dd>
+
+                        {% if item.page_count %}
+                        <dt>Pages</dt>
+                        <dd>{{ item.page_count }}</dd>
+                        {% endif %}
+
+                        {% if item.duration_seconds %}
+                        <dt>Duration</dt>
+                        <dd>{{ item.duration_seconds | duration }}</dd>
+                        {% endif %}
+
+                        <dt>Language</dt>
+                        <dd>{{ item.language | upper }}</dd>
+
+                        <dt>Source</dt>
+                        <dd>{{ item.source_display or item.source }}</dd>
+
+                        <dt>License</dt>
+                        <dd>{{ item.license | replace('_', ' ') | title }}</dd>
+                    </dl>
+                </section>
+
+                {% if item.source_url %}
+                <section class="content-source-card">
+                    <h2>Attribution</h2>
+                    <p>Original source: <a href="{{ item.source_url }}" target="_blank" rel="noopener">{{ item.source_display or item.source }}</a></p>
+                </section>
+                {% endif %}
+            </aside>
+        </div>
+    </article>
+
+    {% if related %}
+    <section class="related-content" aria-labelledby="related-heading">
+        <h2 id="related-heading">Related Content</h2>
+        <div class="content-grid content-grid-small">
+            {% for rel in related %}
+            <article class="content-card content-card-small">
+                <a href="{{ url_for('content_detail', content_id=rel.id) }}" class="content-card-link">
+                    <div class="content-thumbnail-placeholder content-thumbnail-small" aria-hidden="true">
+                        {% if rel.content_type == 'book' %}
+                            <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                        {% elif rel.content_type == 'video' %}
+                            <svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                        {% else %}
+                            <svg viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                        {% endif %}
+                    </div>
+                    <div class="content-card-body">
+                        <span class="content-type-badge content-type-badge-small">{{ rel.content_type }}</span>
+                        <h3 class="content-title content-title-small">{{ rel.title }}</h3>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

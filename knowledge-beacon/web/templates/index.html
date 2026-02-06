@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ beacon_name }} - Free Knowledge for Everyone{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-content">
+        <h1 id="hero-heading">Welcome to the Knowledge Beacon</h1>
+        <p class="hero-subtitle">{{ welcome_message }}</p>
+
+        <form action="{{ url_for('search') }}" method="get" class="hero-search" role="search">
+            <label for="hero-search-input" class="visually-hidden">Search all content</label>
+            <input
+                type="search"
+                id="hero-search-input"
+                name="q"
+                placeholder="What would you like to learn?"
+                class="hero-search-input"
+                autocomplete="off"
+            >
+            <button type="submit" class="hero-search-btn">Search</button>
+        </form>
+
+        <div class="hero-stats" aria-label="Content statistics">
+            {% if stats %}
+            <div class="stat">
+                <span class="stat-number">{{ "{:,}".format(stats.total_items or 0) }}</span>
+                <span class="stat-label">items available</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ stats.total_size | filesize }}</span>
+                <span class="stat-label">of knowledge</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ stats.category_count or 0 }}</span>
+                <span class="stat-label">categories</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="categories" aria-labelledby="categories-heading">
+    <h2 id="categories-heading">Browse by Category</h2>
+
+    <div class="category-grid">
+        {% for cat in categories %}
+        <a href="{{ url_for('browse', category=cat.name) }}" class="category-card" aria-label="{{ cat.display_name }}: {{ cat.count or 0 }} items">
+            <div class="category-icon" aria-hidden="true">
+                {% if cat.name == 'science' %}
+                    <svg viewBox="0 0 24 24"><path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-8.038 0l-2.387.477a2 2 0 00-1.022.547M8 11V7a4 4 0 118 0v4m-4 8v-5m0 0l-2 2m2-2l2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'math' %}
+                    <svg viewBox="0 0 24 24"><path d="M4 4h16M4 12h8M4 20h16M16 16l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'literature' %}
+                    <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'history' %}
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'languages' %}
+                    <svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'arts' %}
+                    <svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'technology' %}
+                    <svg viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'health' %}
+                    <svg viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'kids' %}
+                    <svg viewBox="0 0 24 24"><path d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% elif cat.name == 'reference' %}
+                    <svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% else %}
+                    <svg viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% endif %}
+            </div>
+            <h3 class="category-title">{{ cat.display_name }}</h3>
+            <p class="category-count">{{ cat.count or 0 }} items</p>
+            <p class="category-desc">{{ cat.description }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if featured %}
+<section class="featured" aria-labelledby="featured-heading">
+    <h2 id="featured-heading">Featured Content</h2>
+
+    <div class="content-grid">
+        {% for item in featured %}
+        <article class="content-card">
+            <a href="{{ url_for('content_detail', content_id=item.id) }}" class="content-card-link">
+                {% if item.thumbnail_path %}
+                <img src="{{ item.thumbnail_path }}" alt="" class="content-thumbnail" loading="lazy">
+                {% else %}
+                <div class="content-thumbnail-placeholder" aria-hidden="true">
+                    {% if item.content_type == 'book' %}
+                        <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                    {% elif item.content_type == 'video' %}
+                        <svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                    {% elif item.content_type == 'article' %}
+                        <svg viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                    {% else %}
+                        <svg viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="content-card-body">
+                    <span class="content-type-badge">{{ item.content_type }}</span>
+                    <h3 class="content-title">{{ item.title }}</h3>
+                    {% if item.author %}
+                    <p class="content-author">{{ item.author }}</p>
+                    {% endif %}
+                    {% if item.description %}
+                    <p class="content-excerpt">{{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                </div>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="section-footer">
+        <a href="{{ url_for('browse') }}" class="btn btn-primary">Browse All Content</a>
+    </div>
+</section>
+{% endif %}
+
+<section class="quick-access" aria-labelledby="quick-heading">
+    <h2 id="quick-heading">Quick Access</h2>
+
+    <div class="quick-links">
+        <a href="/wikipedia" class="quick-link">
+            <div class="quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z" fill="currentColor"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <span class="quick-label">Wikipedia</span>
+            <span class="quick-desc">Encyclopedia</span>
+        </a>
+
+        <a href="/books" class="quick-link">
+            <div class="quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <span class="quick-label">Books</span>
+            <span class="quick-desc">Free ebooks</span>
+        </a>
+
+        <a href="{{ url_for('browse', type='video') }}" class="quick-link">
+            <div class="quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <span class="quick-label">Videos</span>
+            <span class="quick-desc">Learn visually</span>
+        </a>
+
+        <a href="{{ url_for('browse', category='kids') }}" class="quick-link">
+            <div class="quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <span class="quick-label">Kids Corner</span>
+            <span class="quick-desc">For young learners</span>
+        </a>
+
+        {% if surprise %}
+        <a href="{{ url_for('surprise_me') }}" class="quick-link quick-link-surprise">
+            <div class="quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="quick-label">Surprise Me!</span>
+            <span class="quick-desc">Random discovery</span>
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="info-section" aria-labelledby="about-heading">
+    <h2 id="about-heading">About This Beacon</h2>
+
+    <div class="info-cards">
+        <div class="info-card">
+            <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Your Privacy Matters</h3>
+            <p>We don't track what you read, watch, or download. No accounts, no cookies, no surveillance. Just free access to knowledge.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Works Offline</h3>
+            <p>This beacon works without any internet connection. All content is stored locally and available 24/7.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Free Forever</h3>
+            <p>All content is public domain or openly licensed. Knowledge belongs to everyone.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

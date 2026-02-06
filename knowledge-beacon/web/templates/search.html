@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} - Knowledge Beacon{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <header class="page-header">
+        <h1>Search</h1>
+    </header>
+
+    <div class="search-container">
+        <form action="{{ url_for('search') }}" method="get" class="search-form-large" role="search">
+            <label for="search-query" class="visually-hidden">Search content</label>
+            <input
+                type="search"
+                id="search-query"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search books, articles, videos, courses..."
+                class="search-input-large"
+                autocomplete="off"
+                autofocus
+            >
+            <button type="submit" class="search-btn-large">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 16 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>Search</span>
+            </button>
+        </form>
+
+        <p class="search-tips">
+            Search by title, description, or author. Try specific terms for better results.
+        </p>
+    </div>
+
+    {% if query %}
+    <div class="search-results" aria-live="polite">
+        <div class="results-header">
+            {% if total > 0 %}
+            <p class="results-count">
+                Found {{ total }} result{% if total != 1 %}s{% endif %} for "<strong>{{ query }}</strong>"
+            </p>
+            {% else %}
+            <p class="results-count">No results found for "<strong>{{ query }}</strong>"</p>
+            {% endif %}
+        </div>
+
+        {% if results %}
+        <ul class="search-results-list">
+            {% for item in results %}
+            <li class="search-result-item">
+                <article>
+                    <a href="{{ url_for('content_detail', content_id=item.id) }}" class="result-link">
+                        <div class="result-icon" aria-hidden="true">
+                            {% if item.content_type == 'book' %}
+                                <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'video' %}
+                                <svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'article' %}
+                                <svg viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'audio' %}
+                                <svg viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'course' %}
+                                <svg viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% else %}
+                                <svg viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% endif %}
+                        </div>
+
+                        <div class="result-content">
+                            <h2 class="result-title">
+                                {% if item.title_highlight %}
+                                    {{ item.title_highlight | safe }}
+                                {% else %}
+                                    {{ item.title }}
+                                {% endif %}
+                            </h2>
+
+                            <div class="result-meta">
+                                <span class="content-type-badge">{{ item.content_type }}</span>
+                                {% if item.author %}
+                                <span class="result-author">{{ item.author }}</span>
+                                {% endif %}
+                                {% if item.file_size %}
+                                <span class="result-size">{{ item.file_size | filesize }}</span>
+                                {% endif %}
+                            </div>
+
+                            {% if item.desc_snippet %}
+                            <p class="result-snippet">{{ item.desc_snippet | safe }}</p>
+                            {% elif item.description %}
+                            <p class="result-snippet">{{ item.description[:200] }}{% if item.description|length > 200 %}...{% endif %}</p>
+                            {% endif %}
+                        </div>
+                    </a>
+                </article>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% if pagination.total_pages > 1 %}
+        <nav class="pagination" aria-label="Search results pagination">
+            {% if pagination.page > 1 %}
+            <a href="{{ url_for('search', q=query, page=pagination.page-1) }}" class="pagination-btn" aria-label="Previous page">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Previous
+            </a>
+            {% else %}
+            <span class="pagination-btn pagination-btn-disabled">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Previous
+            </span>
+            {% endif %}
+
+            <span class="pagination-info">
+                Page {{ pagination.page }} of {{ pagination.total_pages }}
+            </span>
+
+            {% if pagination.page < pagination.total_pages %}
+            <a href="{{ url_for('search', q=query, page=pagination.page+1) }}" class="pagination-btn" aria-label="Next page">
+                Next
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </a>
+            {% else %}
+            <span class="pagination-btn pagination-btn-disabled">
+                Next
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </span>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="no-results">
+            <div class="no-results-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="64" height="64">
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M16 16 L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M8 8l6 6M14 8l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h2>No results found</h2>
+            <p>Try different keywords or <a href="{{ url_for('browse') }}">browse all content</a>.</p>
+            <div class="search-suggestions">
+                <h3>Suggestions:</h3>
+                <ul>
+                    <li>Check your spelling</li>
+                    <li>Try more general terms</li>
+                    <li>Try fewer keywords</li>
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="search-welcome">
+        <div class="search-welcome-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="80" height="80">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M16 16 L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h2>Start exploring</h2>
+        <p>Enter a search term above to find books, articles, videos, and more.</p>
+
+        <div class="popular-searches">
+            <h3>Popular searches:</h3>
+            <div class="search-tags">
+                <a href="{{ url_for('search', q='science') }}" class="search-tag">science</a>
+                <a href="{{ url_for('search', q='history') }}" class="search-tag">history</a>
+                <a href="{{ url_for('search', q='mathematics') }}" class="search-tag">mathematics</a>
+                <a href="{{ url_for('search', q='literature') }}" class="search-tag">literature</a>
+                <a href="{{ url_for('search', q='programming') }}" class="search-tag">programming</a>
+                <a href="{{ url_for('search', q='biology') }}" class="search-tag">biology</a>
+                <a href="{{ url_for('search', q='physics') }}" class="search-tag">physics</a>
+                <a href="{{ url_for('search', q='art') }}" class="search-tag">art</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Live search suggestions (optional enhancement)
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-query');
+    let debounceTimer;
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            const query = this.value.trim();
+
+            if (query.length >= 2) {
+                debounceTimer = setTimeout(function() {
+                    // Could add live suggestions here if desired
+                    // For now, just standard form submission on Enter
+                }, 300);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

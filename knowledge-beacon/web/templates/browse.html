@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Content - Knowledge Beacon{% endblock %}
+
+{% block content %}
+<div class="browse-page">
+    <header class="page-header">
+        <h1>Browse Content</h1>
+        <p class="page-subtitle">Explore our collection of free educational resources</p>
+    </header>
+
+    <div class="browse-layout">
+        <aside class="filters-sidebar" aria-label="Content filters">
+            <form class="filters-form" action="{{ url_for('browse') }}" method="get">
+                <div class="filter-group">
+                    <label for="filter-type" class="filter-label">Content Type</label>
+                    <select id="filter-type" name="type" class="filter-select">
+                        <option value="">All Types</option>
+                        <option value="book" {% if filters.type == 'book' %}selected{% endif %}>Books</option>
+                        <option value="article" {% if filters.type == 'article' %}selected{% endif %}>Articles</option>
+                        <option value="video" {% if filters.type == 'video' %}selected{% endif %}>Videos</option>
+                        <option value="course" {% if filters.type == 'course' %}selected{% endif %}>Courses</option>
+                        <option value="audio" {% if filters.type == 'audio' %}selected{% endif %}>Audio</option>
+                        <option value="tool" {% if filters.type == 'tool' %}selected{% endif %}>Tools</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-category" class="filter-label">Category</label>
+                    <select id="filter-category" name="category" class="filter-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.name }}" {% if filters.category == cat.name %}selected{% endif %}>
+                            {{ cat.display_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-age" class="filter-label">Age Level</label>
+                    <select id="filter-age" name="age" class="filter-select">
+                        <option value="">All Ages</option>
+                        <option value="kids" {% if filters.age == 'kids' %}selected{% endif %}>Kids</option>
+                        <option value="teens" {% if filters.age == 'teens' %}selected{% endif %}>Teens</option>
+                        <option value="adults" {% if filters.age == 'adults' %}selected{% endif %}>Adults</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-sort" class="filter-label">Sort By</label>
+                    <select id="filter-sort" name="sort" class="filter-select">
+                        <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                        <option value="size" {% if filters.sort == 'size' %}selected{% endif %}>Largest First</option>
+                        <option value="random" {% if filters.sort == 'random' %}selected{% endif %}>Random</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a href="{{ url_for('browse') }}" class="btn btn-secondary">Clear All</a>
+                </div>
+            </form>
+
+            <button class="filters-toggle" aria-expanded="false" aria-controls="mobile-filters">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <span>Filters</span>
+            </button>
+        </aside>
+
+        <main class="browse-content">
+            <div class="results-header">
+                <p class="results-count">
+                    {% if pagination.total > 0 %}
+                        Showing {{ ((pagination.page - 1) * pagination.per_page) + 1 }}-{{ [pagination.page * pagination.per_page, pagination.total]|min }} of {{ pagination.total }} items
+                    {% else %}
+                        No items found
+                    {% endif %}
+                </p>
+
+                {% if filters.category or filters.type or filters.age %}
+                <div class="active-filters" aria-label="Active filters">
+                    {% if filters.type %}
+                    <span class="filter-tag">
+                        {{ filters.type }}
+                        <a href="{{ url_for('browse', category=filters.category, age=filters.age, sort=filters.sort) }}" aria-label="Remove type filter">&times;</a>
+                    </span>
+                    {% endif %}
+                    {% if filters.category %}
+                    <span class="filter-tag">
+                        {{ filters.category }}
+                        <a href="{{ url_for('browse', type=filters.type, age=filters.age, sort=filters.sort) }}" aria-label="Remove category filter">&times;</a>
+                    </span>
+                    {% endif %}
+                    {% if filters.age %}
+                    <span class="filter-tag">
+                        {{ filters.age }}
+                        <a href="{{ url_for('browse', type=filters.type, category=filters.category, sort=filters.sort) }}" aria-label="Remove age filter">&times;</a>
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if content %}
+            <div class="content-grid">
+                {% for item in content %}
+                <article class="content-card">
+                    <a href="{{ url_for('content_detail', content_id=item.id) }}" class="content-card-link">
+                        {% if item.thumbnail_path %}
+                        <img src="{{ item.thumbnail_path }}" alt="" class="content-thumbnail" loading="lazy">
+                        {% else %}
+                        <div class="content-thumbnail-placeholder" aria-hidden="true">
+                            {% if item.content_type == 'book' %}
+                                <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'video' %}
+                                <svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'article' %}
+                                <svg viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'audio' %}
+                                <svg viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% elif item.content_type == 'course' %}
+                                <svg viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% else %}
+                                <svg viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="content-card-body">
+                            <span class="content-type-badge">{{ item.content_type }}</span>
+                            <h3 class="content-title">{{ item.title }}</h3>
+                            {% if item.author %}
+                            <p class="content-author">{{ item.author }}</p>
+                            {% endif %}
+                            <div class="content-meta">
+                                {% if item.file_size %}
+                                <span class="meta-item">{{ item.file_size | filesize }}</span>
+                                {% endif %}
+                                {% if item.duration_seconds %}
+                                <span class="meta-item">{{ item.duration_seconds | duration }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+
+            {% if pagination.total_pages > 1 %}
+            <nav class="pagination" aria-label="Results pagination">
+                {% if pagination.page > 1 %}
+                <a href="{{ url_for('browse', type=filters.type, category=filters.category, age=filters.age, sort=filters.sort, page=pagination.page-1) }}" class="pagination-btn" aria-label="Previous page">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                    Previous
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-btn-disabled">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                    Previous
+                </span>
+                {% endif %}
+
+                <span class="pagination-info">
+                    Page {{ pagination.page }} of {{ pagination.total_pages }}
+                </span>
+
+                {% if pagination.page < pagination.total_pages %}
+                <a href="{{ url_for('browse', type=filters.type, category=filters.category, age=filters.age, sort=filters.sort, page=pagination.page+1) }}" class="pagination-btn" aria-label="Next page">
+                    Next
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-btn-disabled">
+                    Next
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </span>
+                {% endif %}
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="no-results">
+                <div class="no-results-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="64" height="64">
+                        <path d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <h2>No content found</h2>
+                <p>Try adjusting your filters or <a href="{{ url_for('browse') }}">browse all content</a>.</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Mobile filters toggle
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.querySelector('.filters-toggle');
+    const sidebar = document.querySelector('.filters-sidebar');
+
+    if (toggle && sidebar) {
+        toggle.addEventListener('click', function() {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', !expanded);
+            sidebar.classList.toggle('filters-open');
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Free Knowledge Beacon - Access free educational content offline">
+    <meta name="theme-color" content="#1a5f7a">
+
+    <title>{% block title %}Free Knowledge Beacon{% endblock %}</title>
+
+    <!-- No external fonts - using system fonts for offline -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" role="banner">
+        <nav class="nav-container" aria-label="Main navigation">
+            <a href="{{ url_for('index') }}" class="logo" aria-label="Knowledge Beacon Home">
+                <svg class="logo-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 2 L12 6 M12 18 L12 22 M2 12 L6 12 M18 12 L22 12" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="12" cy="12" r="4" fill="currentColor"/>
+                </svg>
+                <span class="logo-text">Knowledge Beacon</span>
+            </a>
+
+            <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span class="nav-toggle-icon"></span>
+            </button>
+
+            <ul class="nav-menu" role="menubar">
+                <li role="none"><a href="{{ url_for('index') }}" role="menuitem">Home</a></li>
+                <li role="none"><a href="{{ url_for('browse') }}" role="menuitem">Browse</a></li>
+                <li role="none"><a href="/wikipedia" role="menuitem">Wikipedia</a></li>
+                <li role="none"><a href="/books" role="menuitem">Books</a></li>
+                <li role="none"><a href="{{ url_for('surprise_me') }}" role="menuitem" class="btn-surprise">Surprise Me</a></li>
+            </ul>
+
+            <form action="{{ url_for('search') }}" method="get" class="search-form" role="search">
+                <label for="search-input" class="visually-hidden">Search content</label>
+                <input
+                    type="search"
+                    id="search-input"
+                    name="q"
+                    placeholder="Search all content..."
+                    autocomplete="off"
+                    aria-label="Search content"
+                >
+                <button type="submit" aria-label="Submit search">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <path d="M16 16 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </form>
+        </nav>
+    </header>
+
+    <main id="main-content" class="main-content" role="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>About Knowledge Beacon</h3>
+                <p>Free educational content for everyone. No login required, no tracking, no internet needed.</p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Content Sources</h3>
+                <ul>
+                    <li>Wikipedia (via Kiwix)</li>
+                    <li>Project Gutenberg</li>
+                    <li>OpenStax Textbooks</li>
+                    <li>Internet Archive</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Your Privacy</h3>
+                <p>We don't track you. No logs, no cookies, no analytics. Just free knowledge.</p>
+            </div>
+
+            <div class="footer-bottom">
+                <p>All content is public domain or openly licensed. This beacon runs on open-source software.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
